@@ -9,7 +9,7 @@ plugins {
 }
 
 // -PtestVersion=0.9.0 builds an "old" app for testing the updater.
-val appVersion = providers.gradleProperty("testVersion").getOrElse("1.0.9")
+val appVersion = providers.gradleProperty("testVersion").getOrElse("1.0.10")
 
 kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
