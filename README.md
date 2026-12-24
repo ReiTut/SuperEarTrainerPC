@@ -39,6 +39,8 @@ Chords in a maximised window, light theme:
 
 In Pitch and Transcription you answer on piano keys or on a guitar neck; choose in Settings. Only the exact note counts, so E3 is wrong when you hear E4. Esc goes back.
 
+In a large window everything gets bigger and the piano becomes one long row.
+
 The volume bar at the top of an exercise changes only this app, not the rest of Windows.
 
 Each exercise has six levels, from Beginner to Professional. A level never ends: questions are made up as you play. You can change level at any time, and after 15 right answers in a row the app offers the next one.
@@ -54,5 +56,5 @@ gradlew test
 
 To publish an update, raise the version in `app/build.gradle.kts` (to the same number as the Android app, if both are released) and run `gradlew releaseFiles`. Then create a GitHub release tagged `v` plus the version, with the two files from `app/build/release`:
 
-- `SuperEarTrainer-1.0.11.msi`
-- `SuperEarTrainer-1.0.11.msi.sha256`
+- `SuperEarTrainer-1.0.12.msi`
+- `SuperEarTrainer-1.0.12.msi.sha256`
