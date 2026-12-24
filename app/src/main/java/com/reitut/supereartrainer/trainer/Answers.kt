@@ -62,12 +62,19 @@ internal fun Modifier.describe(mark: Mark) = semantics {
     if (mark != Mark.NONE) stateDescription = if (mark == Mark.RIGHT) "Right answer" else "Your answer, wrong"
 }
 
+/** In a [large] window at most six buttons side by side, in as few rows as that allows. */
+internal fun optionColumns(count: Int, large: Boolean): Int {
+    if (!large) return if (count == 3 || count > 8) 3 else 2
+    val rows = (count + 5) / 6
+    return (count + rows - 1) / rows
+}
+
 @Composable
-internal fun Options(session: Session, onPick: (String) -> Unit) {
+internal fun Options(session: Session, large: Boolean, onPick: (String) -> Unit) {
     val colors = LocalAnswerColors.current
     val options = session.question.options
-    val columns = if (options.size == 3 || options.size > 8) 3 else 2
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val columns = optionColumns(options.size, large)
+    Column(Modifier.widthIn(max = 300.dp * columns), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         options.chunked(columns).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { option ->
@@ -92,9 +99,9 @@ internal fun Options(session: Session, onPick: (String) -> Unit) {
     }
 }
 
-/** One row of keys for each octave that has a choice, the highest on top. */
+/** One row of keys for each octave that has a choice, the highest on top. With [oneRow] they are side by side, the lowest first. */
 @Composable
-internal fun Keyboard(session: Session, height: Dp, onPick: (String) -> Unit) {
+internal fun Keyboard(session: Session, height: Dp, oneRow: Boolean, onPick: (String) -> Unit) {
     val octaves = (HIGHEST_NOTE / 12 downTo LOWEST_NOTE / 12).map { it * 12 }
         .filter { c -> (c until c + 12).any { noteName(it) in session.question.options } }
     val gap = 6.dp
@@ -102,7 +109,9 @@ internal fun Keyboard(session: Session, height: Dp, onPick: (String) -> Unit) {
     // Like the guitar neck, the keys have a fixed size, so very large text would not fit.
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.2f))) {
-        Column(verticalArrangement = Arrangement.spacedBy(gap)) { octaves.forEach { Octave(session, it, row, onPick) } }
+        if (oneRow) Row(Modifier.widthIn(max = 620.dp * octaves.size)) {
+            octaves.reversed().forEach { Box(Modifier.weight(1f)) { Octave(session, it, height, onPick) } }
+        } else Column(verticalArrangement = Arrangement.spacedBy(gap)) { octaves.forEach { Octave(session, it, row, onPick) } }
     }
 }
 

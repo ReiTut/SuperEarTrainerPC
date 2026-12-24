@@ -25,6 +25,7 @@ import com.reitut.supereartrainer.design.LocalAnswerColors
 import com.reitut.supereartrainer.design.messageHost
 import com.reitut.supereartrainer.exercises.LEVELS
 import com.reitut.supereartrainer.exercises.STREAK_GOAL
+import com.reitut.supereartrainer.isLarge
 import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,6 +40,7 @@ fun TrainerScreen(model: AppViewModel, session: Session) {
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 840.dp
+        val large = isLarge(maxWidth, maxHeight)
         Scaffold(
             snackbarHost = { SnackbarHost(host) },
             topBar = {
@@ -58,7 +60,7 @@ fun TrainerScreen(model: AppViewModel, session: Session) {
             },
         ) { padding ->
             val content = Modifier.padding(padding).fillMaxSize().padding(horizontal = 20.dp)
-            if (wide) WideContent(model, session, progress, content) else {
+            if (large) LargeContent(model, session, progress, content) else if (wide) WideContent(model, session, progress, content) else {
                 Column(content.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                     StreakBar(progress)
                     Spacer(Modifier.height(20.dp))
@@ -81,7 +83,20 @@ fun TrainerScreen(model: AppViewModel, session: Session) {
     )
 }
 
-/** The question on the left and the answers on the right. In a large window they stay together in the middle. */
+/** The question on top and the answers below, across the window: the piano is one long row. */
+@Composable
+private fun LargeContent(model: AppViewModel, session: Session, progress: Progress, modifier: Modifier) {
+    Column(modifier.wrapContentHeight().heightIn(max = 860.dp).padding(bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        StreakBar(progress)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.Center, Alignment.CenterHorizontally) {
+            Asked(model, session, 104.dp)
+        }
+        Answer(session, model.data.noteInput, 290.dp, model::pick, large = true)
+        Buttons(model, session, Modifier.padding(top = 24.dp).widthIn(max = 560.dp))
+    }
+}
+
+/** The question on the left and the answers on the right. */
 @Composable
 private fun WideContent(model: AppViewModel, session: Session, progress: Progress, modifier: Modifier) {
     Row(modifier.wrapContentSize().sizeIn(maxWidth = 1100.dp, maxHeight = 640.dp).padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
@@ -128,12 +143,13 @@ private fun VolumeBar(model: AppViewModel, width: Dp) {
 }
 
 @Composable
-private fun Answer(session: Session, noteInput: NoteInput, height: Dp, onPick: (String) -> Unit) {
-    Column(Modifier.widthIn(max = 560.dp)) {
+private fun Answer(session: Session, noteInput: NoteInput, height: Dp, onPick: (String) -> Unit, large: Boolean = false) {
+    val piano = session.question.keyboard && noteInput == NoteInput.PIANO
+    Column(Modifier.widthIn(max = if (!large) 560.dp else if (piano) Dp.Infinity else 1200.dp)) {
         when {
-            !session.question.keyboard -> Options(session, onPick)
-            noteInput == NoteInput.GUITAR -> GuitarNeck(session, stringGapFor(height), onPick)
-            else -> Keyboard(session, height, onPick)
+            piano -> Keyboard(session, height, large, onPick)
+            session.question.keyboard -> GuitarNeck(session, stringGapFor(height), onPick)
+            else -> Options(session, large, onPick)
         }
     }
 }

@@ -21,6 +21,7 @@ import com.reitut.supereartrainer.home.HomeScreen
 import com.reitut.supereartrainer.settings.SettingsScreen
 import com.reitut.supereartrainer.trainer.TrainerScreen
 import java.awt.Dimension
+import java.awt.GraphicsEnvironment
 import java.io.File
 import java.io.RandomAccessFile
 import javax.swing.JOptionPane
@@ -38,7 +39,7 @@ fun main() {
     application {
         Window(
             onCloseRequest = ::exitApplication,
-            state = rememberWindowState(position = WindowPosition(Alignment.Center), size = DpSize(1000.dp, 720.dp)),
+            state = rememberWindowState(position = WindowPosition(Alignment.Center), size = openingSize()),
             title = "Super Ear Trainer",
             icon = painterResource(Res.drawable.ic_app),
         ) {
@@ -55,13 +56,21 @@ fun main() {
                     NavigationEventHandler(rememberNavigationEventState(NavigationEventInfo.None), isBackEnabled = session != null || model.showSettings) {
                         if (session != null) model.close() else model.showSettings = false
                     }
-                    when {
-                        session != null -> TrainerScreen(model, session)
-                        model.showSettings -> SettingsScreen(model, window)
-                        else -> HomeScreen(model)
+                    FitToWindow {
+                        when {
+                            session != null -> TrainerScreen(model, session)
+                            model.showSettings -> SettingsScreen(model, window)
+                            else -> HomeScreen(model)
+                        }
                     }
                 }
             }
         }
     }
+}
+
+/** Most of the main screen, but at least what two columns need. */
+private fun openingSize(): DpSize {
+    val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
+    return DpSize(maxOf(1000, screen.width * 2 / 3).dp, maxOf(720, screen.height * 4 / 5).dp)
 }
