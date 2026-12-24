@@ -2,8 +2,8 @@
 
 What the app remembers, and the backup file.
 
-- `AppData.kt`: settings (theme, instrument, piano or guitar neck for answers, updates) plus `Progress` per exercise (level, streak, best streak, score per level). `earnedLevelUp` is the rule that offers the next level.
-- `Store.kt`: saves to `%APPDATA%\SuperEarTrainer\data.json`, safely if the PC loses power. `encode` and `decode` are also the backup format, the same as in the Android app, so a backup moves between the two; `decode` rejects bad files with a message for the user.
+- `AppData.kt`: settings (theme, instrument, piano or guitar neck for answers, updates, volume) plus `Progress` per exercise (level, streak, best streak, score per level). `earnedLevelUp` is the rule that offers the next level.
+- `Store.kt`: saves to `%APPDATA%\SuperEarTrainer\data.json`, safely if the PC loses power. `encode` and `decode` are also the backup format, the same as in the Android app, so a backup moves between the two (Android ignores `volume`, and importing keeps the volume of this PC); `decode` rejects bad files with a message for the user.
 
 **Take care:** existing users' files must stay readable. Give each new field a default. For a change that old data cannot fit, raise `DATA_VERSION` and convert in `decode`, in both apps.
 

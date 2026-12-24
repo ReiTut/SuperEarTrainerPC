@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.reitut.supereartrainer.Res
 import com.reitut.supereartrainer.ic_back
 import com.reitut.supereartrainer.ic_play
+import com.reitut.supereartrainer.ic_volume
 import com.reitut.supereartrainer.Session
 import com.reitut.supereartrainer.data.NoteInput
 import com.reitut.supereartrainer.data.Progress
@@ -45,6 +46,7 @@ fun TrainerScreen(model: AppViewModel, session: Session) {
                     title = { Text(mode.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     navigationIcon = { IconButton(model::close) { Icon(painterResource(Res.drawable.ic_back), "Back") } },
                     actions = {
+                        VolumeBar(model, if (wide) 160.dp else 72.dp)
                         FilledTonalButton({ pickLevel = true }, Modifier.padding(end = 12.dp), shape = MaterialTheme.shapes.medium) {
                             Text(LEVELS[progress.level - 1], Modifier.clearAndSetSemantics { contentDescription = "Level: ${LEVELS[progress.level - 1]}. Change level" })
                         }
@@ -115,6 +117,14 @@ private fun PlayButton(model: AppViewModel, size: Dp) {
     Surface(model::replay, Modifier.size(size), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primary) {
         Box(contentAlignment = Alignment.Center) { Icon(painterResource(Res.drawable.ic_play), "Play again", Modifier.size(size * 0.44f)) }
     }
+}
+
+@Composable
+private fun VolumeBar(model: AppViewModel, width: Dp) {
+    val bar = rememberSliderState(model.data.volume)
+    Icon(painterResource(Res.drawable.ic_volume), null, Modifier.size(20.dp))
+    Slider(bar, { bar.value = it; model.setVolume(it) }, Modifier.padding(start = 8.dp, end = 12.dp).width(width).semantics { contentDescription = "Volume" },
+        onValueChangeFinished = { model.change(model.data) })
 }
 
 @Composable

@@ -89,8 +89,14 @@ class AppViewModel(folder: File) {
         playing?.cancel()
         playing = scope.launch {
             val pcm = withContext(Dispatchers.Default) { player.prepare(question.notes, data.instrument) }
-            try { withContext(sound) { player.play(pcm) } } catch (_: LineUnavailableException) { message = NO_SOUND } catch (_: IllegalArgumentException) { message = NO_SOUND }
+            try { withContext(sound) { player.play(pcm, data.volume) } } catch (_: LineUnavailableException) { message = NO_SOUND } catch (_: IllegalArgumentException) { message = NO_SOUND }
         }
+    }
+
+    /** Heard at once, but not saved: the bar calls [change] when it is let go, so a drag does not write the file at every step. */
+    fun setVolume(volume: Float) {
+        data = data.copy(volume = volume)
+        scope.launch(sound) { player.setVolume(volume) }
     }
 
     fun stopSound() {
@@ -148,7 +154,8 @@ class AppViewModel(folder: File) {
     }
 
     fun confirmImport() {
-        pendingImport?.let { change(it); message = "Backup restored." }
+        // The volume suits this PC's speakers, and a phone's backup has none: importing one would jump to full volume.
+        pendingImport?.let { change(it.copy(volume = data.volume)); message = "Backup restored." }
         pendingImport = null
     }
 

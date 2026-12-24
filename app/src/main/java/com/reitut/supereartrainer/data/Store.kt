@@ -22,7 +22,7 @@ fun decode(text: String): AppData {
     }
     require(data.app == APP_MARK) { "This file is not a Super Ear Trainer backup." }
     require(data.version <= DATA_VERSION) { "This backup comes from a newer version. Update the app first." }
-    require(data.progress.values.all { p ->
+    require(data.volume in 0f..1f && data.progress.values.all { p ->
         p.level in 1..LEVELS.size && p.streak >= 0 && p.bestStreak >= p.streak &&
             p.byLevel.all { (level, t) -> level in 1..LEVELS.size && t.correct in 0..t.total }
     }) { "This backup is damaged." }

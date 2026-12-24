@@ -39,6 +39,8 @@ Chords in a maximised window, light theme:
 
 In Pitch and Transcription you answer on piano keys or on a guitar neck; choose in Settings. Only the exact note counts, so E3 is wrong when you hear E4. Esc goes back.
 
+The volume bar at the top of an exercise changes only this app, not the rest of Windows.
+
 Each exercise has six levels, from Beginner to Professional. A level never ends: questions are made up as you play. You can change level at any time, and after 15 right answers in a row the app offers the next one.
 
 ## Build
