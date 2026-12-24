@@ -2,7 +2,7 @@
 
 Each folder explains itself in its own `FOLDER.md`: what it does, its files, its tests, what it needs and who uses it. Read this page, then only the folder you are changing.
 
-This is the Windows version of [Super Ear Trainer for Android](https://github.com/ReiTut/SuperEarTrainer). Files have the same paths in both. `theory`, `exercises`, `design`, `audio/Mixer.kt`, `data/AppData.kt` and the sound files are identical, so change them in both. Every other change to the Android app is mirrored here too, and both carry the same version number.
+This is the Windows version of [Super Ear Trainer for Android](https://github.com/ReiTut/SuperEarTrainer). Files have the same paths in both. `theory`, `exercises`, `design`, `audio/Mixer.kt` and the sound files are identical, so change them in both. The volume bar is only here, because phones have volume buttons; its `volume` is the one line that `data/AppData.kt` has more than the Android file. Every other change to the Android app is mirrored here too, and both carry the same version number.
 
 | To change | Go to |
 |---|---|

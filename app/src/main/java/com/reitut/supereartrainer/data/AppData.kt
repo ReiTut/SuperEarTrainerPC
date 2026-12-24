@@ -44,6 +44,8 @@ data class AppData(
     val instrument: Instrument = Instrument.PIANO,
     val noteInput: NoteInput = NoteInput.PIANO,
     val autoUpdate: Boolean = true,
+    /** 0 is silent, 1 is full. Only in the Windows app: a phone has volume buttons, and ignores this in a backup. */
+    val volume: Float = 1f,
     val progress: Map<Mode, Progress> = emptyMap(),
 ) {
     fun of(mode: Mode) = progress[mode] ?: Progress()
