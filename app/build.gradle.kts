@@ -43,6 +43,7 @@ dependencies {
     implementation("org.jetbrains.compose.foundation:foundation:1.13.0")
     implementation("org.jetbrains.compose.material3:material3:1.13.0")
     implementation("org.jetbrains.compose.components:components-resources:1.13.0")
+    implementation("org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0") // material3 already brings it; named here to use it for Esc
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
     testImplementation("junit:junit:4.13.2")
