@@ -35,6 +35,8 @@ class AppViewModel(folder: File) {
     private val store = Store(File(folder, "data.json"))
     private val saving = Mutex()
     private val player = Player()
+    /** One at a time and in order. Opening the sound device can take over a second, and the window must not wait for it. */
+    private val sound = Dispatchers.IO.limitedParallelism(1)
     private var playing: Job? = null
     val updater = Updater()
 
@@ -87,14 +89,13 @@ class AppViewModel(folder: File) {
         playing?.cancel()
         playing = scope.launch {
             val pcm = withContext(Dispatchers.Default) { player.prepare(question.notes, data.instrument) }
-            // Off the window's thread: Windows takes over a second to open the sound device the first time.
-            try { withContext(Dispatchers.IO) { player.play(pcm) } } catch (_: LineUnavailableException) { message = NO_SOUND } catch (_: IllegalArgumentException) { message = NO_SOUND }
+            try { withContext(sound) { player.play(pcm) } } catch (_: LineUnavailableException) { message = NO_SOUND } catch (_: IllegalArgumentException) { message = NO_SOUND }
         }
     }
 
     fun stopSound() {
         playing?.cancel()
-        player.stop()
+        scope.launch(sound) { player.stop() }
     }
 
     fun pick(option: String) {

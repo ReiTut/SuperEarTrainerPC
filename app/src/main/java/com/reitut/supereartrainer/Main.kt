@@ -6,16 +6,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationEventHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.reitut.supereartrainer.data.ThemeChoice
 import com.reitut.supereartrainer.design.AppTheme
 import com.reitut.supereartrainer.home.HomeScreen
@@ -42,7 +41,6 @@ fun main() {
             state = rememberWindowState(position = WindowPosition(Alignment.Center), size = DpSize(1000.dp, 720.dp)),
             title = "Super Ear Trainer",
             icon = painterResource(Res.drawable.ic_app),
-            onKeyEvent = { it.key == Key.Escape && it.type == KeyEventType.KeyDown && model.back() },
         ) {
             window.minimumSize = Dimension(480, 560)
             val dark = when (model.data.theme) {
@@ -53,6 +51,10 @@ fun main() {
             AppTheme(dark) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     val session = model.session
+                    // Esc. An open dialog gets it first.
+                    NavigationEventHandler(rememberNavigationEventState(NavigationEventInfo.None), isBackEnabled = session != null || model.showSettings) {
+                        if (session != null) model.close() else model.showSettings = false
+                    }
                     when {
                         session != null -> TrainerScreen(model, session)
                         model.showSettings -> SettingsScreen(model, window)
@@ -62,10 +64,4 @@ fun main() {
             }
         }
     }
-}
-
-/** Leaves the open screen. False on the first screen, where there is nothing to leave. */
-private fun AppViewModel.back(): Boolean {
-    if (session != null) close() else if (showSettings) showSettings = false else return false
-    return true
 }

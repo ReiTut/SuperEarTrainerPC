@@ -40,7 +40,7 @@ fun HomeScreen(model: AppViewModel) {
         LazyVerticalGrid(
             modifier = Modifier.fillMaxWidth().wrapContentWidth().widthIn(max = 1000.dp),
             columns = GridCells.Adaptive(320.dp),
-            contentPadding = PaddingValues(20.dp, padding.calculateTopPadding() + 12.dp, 20.dp, padding.calculateBottomPadding() + 20.dp),
+            contentPadding = padding + PaddingValues(20.dp, 12.dp, 20.dp, 20.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
