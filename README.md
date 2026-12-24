@@ -56,5 +56,5 @@ gradlew test
 
 To publish an update, raise the version in `app/build.gradle.kts` (to the same number as the Android app, if both are released) and run `gradlew releaseFiles`. Then create a GitHub release tagged `v` plus the version, with the two files from `app/build/release`:
 
-- `SuperEarTrainer-1.0.11.msi`
-- `SuperEarTrainer-1.0.11.msi.sha256`
+- `SuperEarTrainer-1.0.12.msi`
+- `SuperEarTrainer-1.0.12.msi.sha256`
